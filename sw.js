@@ -1,5 +1,5 @@
 // 앱 파일을 수정해서 다시 올릴 때는 VERSION 숫자를 올려야 기존 사용자 기기에 새 버전이 반영됩니다.
-const VERSION = 'gbr-v1';
+const VERSION = 'gbr-v2';
 const FILES = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {

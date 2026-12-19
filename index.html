@@ -3,40 +3,61 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#2c4fd0">
-<link rel="manifest" href="./manifest.json">
-<link rel="icon" href="./icon-192.png">
-<link rel="apple-touch-icon" href="./icon-192.png">
+<meta name="theme-color" content="#1F6F5B">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
 <title>공부방 학부모 리포트</title>
 <style>
-:root{--bg:#f2f4f8;--card:#fff;--ink:#17233f;--ac:#2c4fd0;--on:#fff;--mut:#5d6780;--ln:#d5dae6;--bub:#fde84c;--bt:#2b2600;--warn:#b3361f}
-@media(prefers-color-scheme:dark){:root{--bg:#0f1626;--card:#18223a;--ink:#e6ebf7;--ac:#8aa4ff;--on:#0f1626;--mut:#97a3c2;--ln:#2b3858;--warn:#ff9b85}}
+:root{--bg:#FAF7F2;--card:#fff;--fill:#F1ECE3;--ink:#23201C;--ac:#1F6F5B;--on:#fff;--mut:#766F63;--co:#FF7A59;--cot:#C4421F;--bub:#FEE500;--bt:#2b2600;--sh:0 2px 12px rgba(60,50,30,.06)}
+@media(prefers-color-scheme:dark){:root{--bg:#171512;--card:#221F1B;--fill:#2D2923;--ink:#EDE8E0;--ac:#4CC2A4;--on:#10241e;--mut:#A39B8D;--cot:#FF9A7E;--sh:0 2px 12px rgba(0,0,0,.35)}}
 *{box-sizing:border-box}
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:17px/1.55 "Pretendard","Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;padding:env(safe-area-inset-top) 0 calc(76px + env(safe-area-inset-bottom))}
-main{max-width:560px;margin:0 auto;padding:16px}
-h1{font-size:22px;margin:4px 0 14px}h2{font-size:18px;margin:20px 0 8px}
-.card{background:var(--card);border:1px solid var(--ln);border-radius:12px;padding:14px;margin:10px 0}
+main{max-width:560px;margin:0 auto;padding:16px}main.rep{padding-bottom:150px}
+.hd{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:6px 0 14px}
+h1{font-size:24px;font-weight:800;letter-spacing:-.02em;margin:0}h2{font-size:18px;margin:4px 0 8px}
+.dt{font-size:14px;color:var(--mut)}
+.card{background:var(--card);border-radius:20px;padding:16px;margin:12px 0;box-shadow:var(--sh)}
 label{display:block;font-size:15px;color:var(--mut);margin:10px 0 4px}
-input,select,textarea{width:100%;min-height:48px;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--ln);border-radius:8px;padding:10px 12px}
+input,select,textarea{width:100%;min-height:48px;font:inherit;color:var(--ink);background:var(--fill);border:1px solid transparent;border-radius:14px;padding:10px 14px}
 textarea{min-height:120px;resize:vertical}
-button{font:inherit;min-height:48px;border-radius:8px;border:1px solid var(--ln);background:var(--card);color:var(--ink);padding:8px 14px;cursor:pointer}
+button{font:inherit;min-height:48px;border-radius:14px;border:0;background:var(--fill);color:var(--ink);padding:8px 16px;cursor:pointer}
 button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
 button:disabled{opacity:.35}
-.pri{background:var(--ac);color:var(--on);border-color:var(--ac);font-weight:700}
-.danger{color:var(--warn)}
+.pri,.big{background:var(--ac);color:var(--on);font-weight:700}
+.big{width:100%;min-height:56px;font-size:18px;border-radius:16px}.in{margin:8px 0}
+.tx{background:none;color:var(--mut);padding:8px 10px}.tx.dg,.danger{color:var(--cot)}
 .row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1}
-.seg{min-width:0;padding:8px 6px}.seg.on{background:var(--ac);color:var(--on);border-color:var(--ac);font-weight:700}
-.bubble{background:var(--bub);color:var(--bt);border:0;border-radius:4px 18px 18px 18px;font-size:16px;min-height:200px;line-height:1.65}
+.seg{min-width:0;padding:8px 14px;border-radius:99px}.seg.on{background:var(--ac);color:var(--on);font-weight:700}
+.ln{display:flex;gap:10px;align-items:flex-start;padding:5px 0}.lb{width:42px;flex:none;color:var(--mut);font-size:15px;padding-top:12px}
+.pills{display:flex;flex-wrap:wrap;gap:6px;flex:1}.pills .seg{flex:1 1 auto}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:4px 3px 10px;scrollbar-width:none}
+.chip{flex:none;display:flex;gap:8px;align-items:center;background:var(--card);box-shadow:var(--sh);padding:6px 16px 6px 6px;border-radius:99px}.chip.on{box-shadow:0 0 0 2px var(--ac)}
+.av{width:36px;height:36px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-weight:800;color:#23201C;flex:none}
+.tones{display:flex;gap:6px;margin:4px 0}.tones .seg{font-size:15px;padding:6px 14px}
+.bubcard{margin:10px 0}.bubble{background:var(--bub);color:var(--bt);border:0;border-radius:6px 22px 22px 22px;min-height:200px;line-height:1.65;font-size:16px;padding:16px}
+.cap{text-align:right;font-size:13px;color:var(--mut);margin-top:4px}
+.bar{position:fixed;left:0;right:0;max-width:560px;margin:0 auto;bottom:calc(58px + env(safe-area-inset-bottom));padding:22px 16px 10px;background:linear-gradient(transparent,var(--bg) 35%)}
+.mini{display:flex;justify-content:flex-end;gap:2px}
 .mut{color:var(--mut);font-size:14px}.empty{text-align:center;color:var(--mut);padding:28px 0}
-.tag{display:inline-block;font-size:13px;padding:2px 8px;border-radius:99px;border:1px solid var(--ln)}
-.paid{background:var(--ac);color:var(--on);border-color:var(--ac)}.late{color:var(--warn);border-color:var(--warn)}
-nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--ln);display:flex;padding-bottom:env(safe-area-inset-bottom)}
-nav button{flex:1;border:0;border-radius:0;min-height:58px;background:none;color:var(--mut)}
-nav button.on{color:var(--ac);font-weight:700;box-shadow:inset 0 3px 0 var(--ac)}
-#toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:99px;font-size:15px;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90%}
+.tag{display:inline-block;flex:none;font-size:14px;padding:3px 12px;border-radius:99px;background:var(--fill);color:var(--mut)}
+.tag.paid{background:var(--ac);color:var(--on)}.tag.soon{background:var(--co);color:#3a1608;font-weight:700}
+.st{display:flex;gap:12px;align-items:center}.info{flex:1;min-width:0}.acts{display:flex;gap:0;margin-top:4px}.acts .tx{min-height:44px}
+.row2{display:flex;justify-content:space-between;margin-bottom:8px}
+.prog{height:10px;background:var(--fill);border-radius:99px;overflow:hidden}.prog i{display:block;height:100%;background:var(--ac)}
+.sum{display:flex;gap:8px}.sum>div{flex:1;text-align:center}.sum .n{display:block;font-size:30px;font-weight:800}.co{color:var(--cot)}
+.pwh{background:linear-gradient(135deg,#FF7A59,#FFA46B);color:#3a1608;border-radius:16px;padding:18px}.pwh b{font-size:34px;display:block}
+.ck{list-style:none;padding:0;margin:12px 0}.ck li::before{content:"✓  ";color:var(--ac);font-weight:800}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);box-shadow:0 -2px 12px rgba(60,50,30,.07);display:flex;padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:13px;min-height:58px;background:none;border-radius:0;color:var(--mut);position:relative}
+nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+nav button.on{color:var(--ac);font-weight:700}nav button.on::before{content:"";position:absolute;top:4px;width:5px;height:5px;border-radius:50%;background:var(--ac)}
+#toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:99px;font-size:15px;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90%;z-index:9}
 #toast.on{opacity:1}
-details{margin:6px 0}summary{cursor:pointer;min-height:40px;padding:6px 0}pre{white-space:pre-wrap;font:inherit;background:var(--bg);padding:10px;border-radius:8px;margin:4px 0}
+details{margin:6px 0}summary{cursor:pointer;min-height:48px;display:flex;align-items:center;color:var(--mut)}
+pre{white-space:pre-wrap;font:inherit;background:var(--card);padding:12px;border-radius:14px;margin:4px 0}
+#hist summary{display:inline-flex;min-height:40px;background:var(--fill);border-radius:99px;padding:4px 14px;margin:4px 0;list-style:none}#hist summary::-webkit-details-marker{display:none}
 </style>
 </head>
 <body>
@@ -109,18 +130,21 @@ const seg=(k,list)=>list.map(([v,l])=>`<button class="seg ${String(pick[k])===St
 function histHtml(st){return(S.reports[st.id]||[]).slice(0,5).map(r=>`<details><summary>${esc(new Date(r.t).toLocaleDateString('ko-KR'))}</summary><pre>${esc(r.text)}</pre></details>`).join('')||'<p class="mut">복사하거나 공유한 리포트가 여기에 기록돼요.</p>'}
 function rec(text){const st=cur();if(tab!=='report'||!st)return;(S.reports[st.id]=S.reports[st.id]||[]).unshift({t:Date.now(),text});S.reports[st.id]=S.reports[st.id].slice(0,60);save();const h=$('#hist');if(h)h.innerHTML=histHtml(st)}
 function hintHtml(){return S.set.hint||matchMedia('(display-mode: standalone)').matches||navigator.standalone?'':`<div class="card"><b>홈 화면에 추가하면 앱처럼 열려요</b><p class="mut">크롬은 메뉴에서 '홈 화면에 추가', 아이폰 사파리는 공유 버튼에서 '홈 화면에 추가'를 눌러 주세요.</p><button data-act="hint">닫기</button></div>`}
-function vReport(){const st=cur();if(!st)return'<h1>리포트</h1><p class="empty">학생 탭에서 학생을 먼저 등록해 주세요.</p>';sel=st.id;
-return`<h1>수업 후 리포트</h1>${hintHtml()}${st.sample?'<p class="mut">샘플 학생으로 먼저 체험해 보세요. 학생 탭에서 실제 학생을 등록할 수 있어요.</p>':''}
-<label for="st">학생</label><select id="st" data-ch="sel">${S.students.map(s=>`<option value="${s.id}" ${s.id===st.id?'selected':''}>${esc(s.name)}</option>`).join('')}</select>
-<label>출석</label><div class="row">${seg('a',[['p','출석'],['l','지각'],['a','결석']])}</div>
-<label>집중</label><div class="row">${seg('f',[[4,'아주 좋음'],[3,'좋음'],[2,'보통'],[1,'아쉬움']])}</div>
-<label>숙제</label><div class="row">${seg('h',[['d','완료'],['p','부분 완료'],['n','미완료']])}</div>
-<label>말투</label><div class="row">${[['warm','다정'],['brief','간결'],['praise','칭찬 중심']].map(([v,l])=>`<button class="seg ${tone===v?'on':''}" data-act="tone" data-v="${v}">${l}</button>`).join('')}</div>
+const AV=['#CDE8DD','#FFE0C7','#E3DAF5','#D6E6F7','#F8D9DE','#F4E9B8'];
+const av=x=>`<span class="av" style="background:${AV[[...String(x.id)].reduce((t,c)=>t+c.charCodeAt(0),0)%6]}">${esc([...x.name][0]||'?')}</span>`;
+const ttl=t=>`<div class="hd"><h1>${t}</h1><span class="dt">${new Date().toLocaleDateString('ko-KR',{month:'long',day:'numeric',weekday:'long'})}</span></div>`;
+const ICON={report:'<path d="M4 5h16v11H9l-5 4z"/>',students:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',pay:'<rect x="3" y="6" width="18" height="14" rx="3"/><path d="M3 10h18M16 15h2"/>',set:'<circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/>'};
+function vReport(){const st=cur();if(!st)return ttl('리포트')+'<p class="empty">학생 탭에서 학생을 먼저 등록해 주세요.</p>';sel=st.id;
+const ln=(lab,k,l)=>`<div class="ln"><span class="lb">${lab}</span><div class="pills">${seg(k,l)}</div></div>`;
+return`${ttl('수업 후 리포트')}${hintHtml()}${st.sample?'<p class="mut">샘플 학생으로 먼저 체험해 보세요. 학생 탭에서 실제 학생을 등록할 수 있어요.</p>':''}
+<div class="chips">${S.students.map(x=>`<button class="chip ${x.id===st.id?'on':''}" data-act="selst" data-v="${x.id}">${av(x)}<span>${esc(x.name)}</span></button>`).join('')}</div>
+<div class="card">${ln('출석','a',[['p','출석'],['l','지각'],['a','결석']])}${ln('집중','f',[[4,'아주 좋음'],[3,'좋음'],[2,'보통'],[1,'아쉬움']])}${ln('숙제','h',[['d','완료'],['p','부분 완료'],['n','미완료']])}</div>
+<div class="tones">${[['warm','다정'],['brief','간결'],['praise','칭찬 중심']].map(([v,l])=>`<button class="seg ${tone===v?'on':''}" data-act="tone" data-v="${v}">${l}</button>`).join('')}</div>
 <details><summary>한 줄 메모 (선택)</summary><label for="xl">오늘 배운 내용</label><input id="xl" data-ex="l" value="${esc(ex.l)}"><label for="xn">다음 숙제</label><input id="xn" data-ex="n" value="${esc(ex.n)}"><label for="xm">선생님 메모</label><input id="xm" data-ex="m" value="${esc(ex.m)}"></details>
-<label for="out">카카오톡 문구 (고쳐 쓸 수 있어요)</label><textarea id="out" class="bubble">${esc(gen(st))}</textarea>
-<div class="row" style="margin-top:8px"><button data-act="again">다른 표현</button><button class="pri" data-act="copy">문구 복사</button>${navigator.share?'<button data-act="share">공유</button>':''}</div>
+<div class="bubcard"><textarea id="out" class="bubble" aria-label="카카오톡 문구">${esc(gen(st))}</textarea><div class="cap">카카오톡으로 보낼 문구 · 고쳐 쓸 수 있어요</div></div>
 <h2>지난 리포트</h2><div id="hist">${histHtml(st)}</div>
-<p class="mut">데이터는 이 기기에만 저장되며 서버로 전송되지 않습니다.</p>`}
+<p class="mut">데이터는 이 기기에만 저장되며 서버로 전송되지 않습니다.</p>
+<div class="bar"><div class="mini"><button class="tx" data-act="again">다른 표현</button>${navigator.share?'<button class="tx" data-act="share">공유</button>':''}</div><button class="big" data-act="copy">문구 복사</button></div>`}
 function vForm(){const s=ed;return`<h1>${s.id?'학생 수정':'학생 등록'}</h1>
 <label for="fn">학생명 (필수)</label><input id="fn" value="${esc(s.name)}">
 <label for="fh">학부모 호칭</label><select id="fh">${['어머니','아버지','보호자님'].map(h=>`<option ${s.hon===h?'selected':''}>${h}</option>`).join('')}</select>
@@ -128,30 +152,31 @@ function vForm(){const s=ed;return`<h1>${s.id?'학생 수정':'학생 등록'}</
 <p class="mut">납부일이 그 달에 없으면 말일로 계산돼요.</p>
 <details><summary>학년·과목·수업 시간 (선택)</summary><label for="fg">학년</label><input id="fg" value="${esc(s.grade)}"><label for="fs">과목</label><input id="fs" value="${esc(s.subject)}"><label for="fc">수업 요일·시간</label><input id="fc" value="${esc(s.sched)}"></details>
 <div class="row" style="margin-top:14px"><button data-act="cancel">취소</button><button class="pri" data-act="saveSt">저장</button></div>`}
-function vPaywall(){return`<h1>무료 5명을 모두 등록했어요</h1><div class="card"><p>기존 학생과 기록은 그대로 쓸 수 있어요. 더 등록하려면 유료 플랜이 필요해요.</p><p><b>월 9,900원</b> (출시 예정)</p><ul><li>학생 무제한</li><li>월별 성장 리포트</li><li>수납 자동 알림</li></ul><p class="mut">결제 기능은 아직 없어요. 알림 신청은 이 기기에만 표시되고 서버로 전송되지 않아요.</p></div>
+function vPaywall(){return`${ttl('유료 안내')}<div class="card"><div class="pwh">무료 5명을 모두 등록했어요<b>월 9,900원</b>출시 예정</div><ul class="ck"><li>학생 무제한</li><li>월별 성장 리포트</li><li>수납 자동 알림</li></ul><p class="mut">기존 학생과 기록은 그대로 쓸 수 있어요. 결제 기능은 아직 없고, 알림 신청은 이 기기에만 표시되며 서버로 전송되지 않아요.</p></div>
 <div class="row"><button data-act="cancel">닫기</button><button class="pri" data-act="wait" ${S.set.wait?'disabled':''}>${S.set.wait?'알림 신청 완료':'출시 알림 신청'}</button></div>`}
-function vStudents(){if(paywall)return vPaywall();if(ed)return vForm();const n=S.students.filter(s=>!s.sample).length;
-return`<h1>학생 <span class="mut" style="font-size:15px">실제 등록 ${n}/${FREE}명 무료</span></h1>
-<button class="pri" style="width:100%" data-act="add">학생 등록</button>
-${S.students.map(s=>`<div class="card"><b>${esc(s.name)}</b> ${s.sample?'<span class="tag">샘플</span>':''}<div class="mut">${esc(s.hon)} · ${won(s.fee)} · 매월 ${s.day}일${s.grade?' · '+esc(s.grade):''}${s.subject?' · '+esc(s.subject):''}${s.sched?'<br>'+esc(s.sched):''}</div><div class="row" style="margin-top:8px"><button data-act="edit" data-v="${s.id}">수정</button><button class="danger" data-act="del" data-v="${s.id}">삭제</button></div></div>`).join('')||'<p class="empty">아직 학생이 없어요. 위 버튼으로 등록해 보세요.</p>'}`}
-function vPay(){const L=S.students.filter(s=>!s.sample),pd=S.pay[pm]||{};
-return`<h1>수납</h1><div class="row" style="align-items:center"><button data-act="pm" data-v="-1" aria-label="이전 달">‹</button><b style="text-align:center">${pm.replace('-','년 ')}월</b><button data-act="pm" data-v="1" aria-label="다음 달">›</button></div>
-${L.map(s=>`<div class="card"><div class="row" style="align-items:center"><div><b>${esc(s.name)}</b><div class="mut">${won(s.fee)} · ${dueStr(s,pm)}</div></div><span class="tag ${pd[s.id]?'paid':'late'}" style="flex:0 0 auto">${pd[s.id]?'납부 완료':dd(s,pm)}</span></div><div class="row" style="margin-top:8px"><button data-act="paid" data-v="${s.id}">${pd[s.id]?'납부 취소':'입금 확인'}</button>${pd[s.id]?'':`<button data-act="msg" data-v="${s.id}">안내 문구</button>`}</div></div>`).join('')||'<p class="empty">학생을 먼저 등록해 주세요.</p>'}
-${window._pm?`<h2>미납 안내 미리보기</h2><div class="row"><button class="seg ${pst==='soft'?'on':''}" data-act="pst" data-v="soft">부드럽게</button><button class="seg ${pst==='clear'?'on':''}" data-act="pst" data-v="clear">명확하게</button></div><textarea id="out" class="bubble">${esc(payMsg(S.students.find(s=>s.id===window._pm)))}</textarea><button class="pri" style="width:100%;margin-top:8px" data-act="copy">문구 복사</button>`:''}`}
-function vSet(){const s=S.set;return`<h1>설정</h1>
-<label for="sm">수납 방식</label><select id="sm" data-ch="method">${[['card','카드'],['bank','계좌이체'],['cash','현금']].map(([v,l])=>`<option value="${v}" ${s.method===v?'selected':''}>${l}</option>`).join('')}</select>
+function vStudents(){if(paywall)return vPaywall();if(ed)return vForm();const n=S.students.filter(x=>!x.sample).length;
+return`${ttl('학생')}<div class="card"><div class="row2"><b>실제 등록 ${n}/${FREE}명</b><span class="mut">무료</span></div><div class="prog"><i style="width:${Math.min(100,n/FREE*100)}%"></i></div></div>
+<button class="big in" data-act="add">학생 등록</button>
+${S.students.map(x=>`<div class="card st">${av(x)}<div class="info"><b>${esc(x.name)}</b> ${x.sample?'<span class="tag">샘플</span>':''}<div class="mut">${esc(x.hon)} · ${won(x.fee)} · 매월 ${x.day}일${x.grade?' · '+esc(x.grade):''}${x.subject?' · '+esc(x.subject):''}${x.sched?'<br>'+esc(x.sched):''}</div><div class="acts"><button class="tx" data-act="edit" data-v="${x.id}">수정</button><button class="tx dg" data-act="del" data-v="${x.id}">삭제</button></div></div></div>`).join('')||'<p class="empty">아직 학생이 없어요. 위 버튼으로 등록해 보세요.</p>'}`}
+function vPay(){const L=S.students.filter(x=>!x.sample),pd=S.pay[pm]||{},k=L.filter(x=>pd[x.id]).length,u=L.length-k;
+return`${ttl('수납')}<div class="row" style="align-items:center"><button class="tx" data-act="pm" data-v="-1" aria-label="이전 달">‹</button><b style="text-align:center">${pm.replace('-','년 ')}월</b><button class="tx" data-act="pm" data-v="1" aria-label="다음 달">›</button></div>
+<div class="card sum"><div><b class="n">${k}/${L.length}</b><span class="mut">납부 완료</span></div><div><b class="n ${u?'co':''}">${u}</b><span class="mut">미납</span></div></div>
+${L.map(x=>{const n=dn(x,pm),c=pd[x.id]?'paid':n<=3?'soon':'';return`<div class="card"><div class="st">${av(x)}<div class="info"><b>${esc(x.name)}</b><div class="mut">${won(x.fee)} · ${dueStr(x,pm)}</div></div><span class="tag ${c}">${pd[x.id]?'납부 완료':dd(x,pm)}</span></div><div class="row" style="margin-top:10px"><button data-act="paid" data-v="${x.id}">${pd[x.id]?'납부 취소':'입금 확인'}</button>${pd[x.id]?'':`<button data-act="msg" data-v="${x.id}">안내 문구</button>`}</div></div>`}).join('')||'<p class="empty">학생을 먼저 등록해 주세요.</p>'}
+${window._pm?`<h2>미납 안내 미리보기</h2><div class="tones"><button class="seg ${pst==='soft'?'on':''}" data-act="pst" data-v="soft">부드럽게</button><button class="seg ${pst==='clear'?'on':''}" data-act="pst" data-v="clear">명확하게</button></div><div class="bubcard"><textarea id="out" class="bubble" aria-label="미납 안내 문구">${esc(payMsg(S.students.find(x=>x.id===window._pm)))}</textarea><div class="cap">학부모에게 보낼 안내 문구 · 고쳐 쓸 수 있어요</div></div><button class="big in" data-act="copy">문구 복사</button>`:''}`}
+function vSet(){const s=S.set;return`${ttl('설정')}
+<div class="card"><h2>수납 방식</h2><label for="sm">방식</label><select id="sm" data-ch="method">${[['card','카드'],['bank','계좌이체'],['cash','현금']].map(([v,l])=>`<option value="${v}" ${s.method===v?'selected':''}>${l}</option>`).join('')}</select>
 ${s.method==='bank'?`<label for="sb">계좌 정보 (선택)</label><input id="sb" data-ch="bank" value="${esc(s.bank)}" placeholder="은행 계좌번호 예금주">`:''}
-<p class="mut">카드 번호 등 결제 정보는 입력받거나 저장하지 않아요.</p>
-<h2>데이터 백업</h2><p class="mut">데이터는 이 기기에만 저장되며 서버로 전송되지 않습니다. 기기를 바꾸거나 브라우저를 초기화하면 사라지니 가끔 내보내 주세요.</p>
-<div class="row"><button class="pri" data-act="export">내보내기</button><button data-act="import">가져오기</button></div><input type="file" id="imp" accept="application/json,.json" hidden>`}
-function render(){$('#app').innerHTML={report:vReport,students:vStudents,pay:vPay,set:vSet}[tab]();
-$('#nav').innerHTML=[['report','리포트'],['students','학생'],['pay','수납'],['set','설정']].map(([v,l])=>`<button class="${tab===v?'on':''}" data-act="tab" data-v="${v}">${l}</button>`).join('')}
+<p class="mut">카드 번호 등 결제 정보는 입력받거나 저장하지 않아요.</p></div>
+<div class="card"><h2>데이터 백업</h2><p class="mut">데이터는 이 기기에만 저장되며 서버로 전송되지 않습니다. 기기를 바꾸거나 브라우저를 초기화하면 사라지니 가끔 내보내 주세요.</p>
+<div class="row"><button class="pri" data-act="export">내보내기</button><button data-act="import">가져오기</button></div></div><input type="file" id="imp" accept="application/json,.json" hidden>`}
+function render(){$('#app').className=tab==='report'&&cur()?'rep':'';$('#app').innerHTML={report:vReport,students:vStudents,pay:vPay,set:vSet}[tab]();
+$('#nav').innerHTML=[['report','리포트'],['students','학생'],['pay','수납'],['set','설정']].map(([v,l])=>`<button class="${tab===v?'on':''}" data-act="tab" data-v="${v}"><svg viewBox="0 0 24 24" aria-hidden="true">${ICON[v]}</svg>${l}</button>`).join('')}
 function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2200)}
 async function copyTxt(t){try{await navigator.clipboard.writeText(t);return 1}catch(e){const o=$('#out');o.select();try{return document.execCommand('copy')}catch(_){return 0}}}
 const A={
 tab(v){tab=v;ed=null;paywall=false;window._pm=null;render()},
 pick(v,k){pick[k]=k==='f'?Number(v):v;if(k==='a'&&v==='a'){}render()},
-tone(v){tone=v;render()},again(){seed++;render()},
+tone(v){tone=v;render()},selst(v){sel=v;ex={l:'',n:'',m:''};render()},again(){seed++;render()},
 async copy(){const o=$('#out'),st=cur();if(await copyTxt(o.value)){toast('복사했어요. 카카오톡에 붙여 넣으세요');rec(o.value)}else toast('복사하지 못했어요. 문구를 길게 눌러 복사해 주세요')},
 async share(){const t=$('#out').value;try{await navigator.share({text:t});rec(t)}catch(e){}},
 hint(){S.set.hint=1;save();render()},
@@ -176,7 +201,7 @@ document.addEventListener('input',e=>{const t=e.target;if(t.dataset.ex){ex[t.dat
 document.addEventListener('change',e=>{const t=e.target;if(t.dataset.ch==='sel'){sel=t.value;ex={l:'',n:'',m:''};render()}
 if(t.dataset.ch==='method'){S.set.method=t.value;save();render()}
 if(t.id==='imp'&&t.files[0]){const f=t.files[0],r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!isObj(d)||!Array.isArray(d.students)||!d.students.every(x=>isObj(x)&&x.id&&x.name)||!isObj(d.reports)||!isObj(d.pay))throw 0;if(confirm('백업 파일로 현재 데이터를 덮어쓸까요?')){S=norm(d);sel=null;ex={l:'',n:'',m:''};save();render();toast('복원했어요')}}catch(_){toast('올바른 백업 파일이 아니에요')}t.value=''};r.readAsText(f)}});
-if('serviceWorker'in navigator&&location.protocol!=='file:')addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+if('serviceWorker'in navigator&&location.protocol!=='file:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 render();
 </script>
 </body>
