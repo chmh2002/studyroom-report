@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#2c4fd0">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" href="./icon-192.png">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<title>공부방 학부모 리포트</title>
+<style>
+:root{--bg:#f2f4f8;--card:#fff;--ink:#17233f;--ac:#2c4fd0;--on:#fff;--mut:#5d6780;--ln:#d5dae6;--bub:#fde84c;--bt:#2b2600;--warn:#b3361f}
+@media(prefers-color-scheme:dark){:root{--bg:#0f1626;--card:#18223a;--ink:#e6ebf7;--ac:#8aa4ff;--on:#0f1626;--mut:#97a3c2;--ln:#2b3858;--warn:#ff9b85}}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.55 "Pretendard","Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;padding:env(safe-area-inset-top) 0 calc(76px + env(safe-area-inset-bottom))}
+main{max-width:560px;margin:0 auto;padding:16px}
+h1{font-size:22px;margin:4px 0 14px}h2{font-size:18px;margin:20px 0 8px}
+.card{background:var(--card);border:1px solid var(--ln);border-radius:12px;padding:14px;margin:10px 0}
+label{display:block;font-size:15px;color:var(--mut);margin:10px 0 4px}
+input,select,textarea{width:100%;min-height:48px;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--ln);border-radius:8px;padding:10px 12px}
+textarea{min-height:120px;resize:vertical}
+button{font:inherit;min-height:48px;border-radius:8px;border:1px solid var(--ln);background:var(--card);color:var(--ink);padding:8px 14px;cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+button:disabled{opacity:.35}
+.pri{background:var(--ac);color:var(--on);border-color:var(--ac);font-weight:700}
+.danger{color:var(--warn)}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1}
+.seg{min-width:0;padding:8px 6px}.seg.on{background:var(--ac);color:var(--on);border-color:var(--ac);font-weight:700}
+.bubble{background:var(--bub);color:var(--bt);border:0;border-radius:4px 18px 18px 18px;font-size:16px;min-height:200px;line-height:1.65}
+.mut{color:var(--mut);font-size:14px}.empty{text-align:center;color:var(--mut);padding:28px 0}
+.tag{display:inline-block;font-size:13px;padding:2px 8px;border-radius:99px;border:1px solid var(--ln)}
+.paid{background:var(--ac);color:var(--on);border-color:var(--ac)}.late{color:var(--warn);border-color:var(--warn)}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--ln);display:flex;padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;border:0;border-radius:0;min-height:58px;background:none;color:var(--mut)}
+nav button.on{color:var(--ac);font-weight:700;box-shadow:inset 0 3px 0 var(--ac)}
+#toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:99px;font-size:15px;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90%}
+#toast.on{opacity:1}
+details{margin:6px 0}summary{cursor:pointer;min-height:40px;padding:6px 0}pre{white-space:pre-wrap;font:inherit;background:var(--bg);padding:10px;border-radius:8px;margin:4px 0}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<nav id="nav"></nav>
+<div id="toast" role="status"></div>
+<script>
+const K='gbr_v1',$=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ym=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');
+const won=n=>Number(n).toLocaleString('ko-KR')+'원';
+const FREE=5;
+function fresh(){return{v:1,students:[{id:'s0',name:'하늘',hon:'어머니',fee:200000,day:25,sample:1}],reports:{},pay:{},set:{method:'card',bank:'',wait:0}}}
+function isObj(x){return !!x&&typeof x==='object'&&!Array.isArray(x)}
+function norm(d){return{...fresh(),...d,reports:isObj(d.reports)?d.reports:{},pay:isObj(d.pay)?d.pay:{},set:{...fresh().set,...(isObj(d.set)?d.set:{})}}}
+function load(){try{const d=JSON.parse(localStorage.getItem(K));if(isObj(d)&&Array.isArray(d.students))return norm(d)}catch(e){}return fresh()}
+function save(){try{localStorage.setItem(K,JSON.stringify(S))}catch(e){toast('저장 공간이 부족해요. 설정에서 내보내기로 백업하세요')}}
+let S=load(),tab='report',sel=null,pick={a:'p',f:3,h:'d'},tone='warm',seed=0,ed=null,paywall=false,pm=ym(new Date()),ex={l:'',n:'',m:''},pst='soft';
+const T={
+warm:{ap:["오늘 수업에 제시간에 와 주었어요.","오늘도 밝게 출석했어요.","오늘 수업에 잘 나와 주었어요."],
+al:["오늘은 조금 늦게 도착했어요. 다음에는 조금만 일찍 출발하면 좋겠어요.","오늘은 지각했지만 금세 수업에 집중했어요. 다음엔 여유 있게 와 주면 좋겠어요.","오늘은 조금 늦었어요. 이동 시간을 한번 살펴봐 주시면 감사해요."],
+aa:["오늘은 결석해서 아쉬웠어요. 빠진 부분은 다음 시간에 함께 채워 볼게요.","오늘은 수업에 나오지 못했어요. 보충 일정은 따로 의논드릴게요.","오늘은 결석이라 아쉬웠어요. 보충 시간을 함께 정해요."],
+f4:["집중력이 아주 좋아서 끝까지 흐트러짐 없이 해냈어요.","오늘은 눈빛이 달랐을 만큼 집중해서 수업을 따라왔어요.","수업 내내 몰입해서 정말 든든했어요."],
+f3:["집중해서 차분히 잘 따라왔어요.","대체로 집중이 잘 되어 수업이 매끄러웠어요.","꾸준히 집중하며 열심히 참여했어요."],
+f2:["집중은 보통이었어요. 중간중간 흐름을 잡아 주며 함께 갔어요.","무난하게 따라왔어요. 조금 더 집중하면 더 좋은 결과가 기대돼요.","집중이 오르내렸지만 끝까지 마무리했어요."],
+f1:["오늘은 집중이 조금 흔들렸어요. 짧은 목표부터 다시 리듬을 찾아볼게요.","집중하기 힘든 날이었던 것 같아요. 다음 시간에는 작은 목표로 시작해 볼게요.","컨디션 탓인지 집중이 어려웠어요. 부담 없이 다시 이어가 볼게요."],
+hd:["숙제는 빠짐없이 해 왔어요.","숙제를 꼼꼼히 완료해 왔어요.","숙제를 성실하게 다 해 왔어요."],
+hp:["숙제는 일부만 해 왔어요. 남은 부분은 다음 시간 전까지 마무리해 보면 좋겠어요.","숙제를 절반쯤 해 왔어요. 이어서 해 오면 큰 도움이 될 거예요.","숙제를 부분적으로 해 왔어요. 남은 분량은 집에서 조금씩 채워 주세요."],
+hn:["숙제는 아직 못 해 왔어요. 이번 주 안에 함께 챙겨 보면 좋겠어요.","숙제를 하지 못했어요. 다음 시간에 같이 정리하고 다시 시작해요.","숙제가 비어 있었어요. 부담 줄여서 조금씩 다시 시작해 볼게요."]},
+brief:{ap:["출석했어요.","정상 출석.","제시간 출석."],
+al:["지각했어요. 다음엔 조금 일찍 부탁드려요.","지각 (수업은 잘 따라왔어요).","조금 늦게 왔어요. 시간 확인 부탁드려요."],
+aa:["결석했어요. 보충 일정 의논드릴게요.","결석. 보충은 따로 안내드릴게요.","오늘 결석, 다음 시간에 보충해요."],
+f4:["집중 아주 좋음.","집중력 최고였어요.","끝까지 집중했어요."],f3:["집중 좋음.","집중 잘했어요.","잘 집중했어요."],f2:["집중 보통.","무난하게 집중했어요.","집중은 보통이었어요."],
+f1:["집중이 아쉬웠어요. 다음 시간에 보완할게요.","집중 아쉬움. 짧은 목표로 보완해요.","집중이 흔들렸어요. 천천히 다시 잡을게요."],
+hd:["숙제 완료.","숙제 다 해 왔어요.","숙제 완료했어요."],
+hp:["숙제 일부 완료. 남은 분량 부탁드려요.","숙제 부분 완료. 이어서 마무리 부탁드려요.","숙제 절반 정도 완료. 나머지 부탁드려요."],
+hn:["숙제 미완료. 이번 주 안에 함께 챙겨 볼게요.","숙제를 못 해 왔어요. 다음 시간에 같이 정리해요.","숙제 미완료. 부담 없이 다시 시작해요."]},
+praise:{ap:["오늘도 약속한 시간에 와 준 점이 참 기특해요.","빠지지 않고 출석한 성실함이 돋보여요.","오늘도 반갑게 수업에 와 주었어요."],
+al:["조금 늦었지만 금방 자리를 잡고 수업에 들어온 점이 대견했어요.","늦게 도착했어도 끝까지 함께했어요. 다음엔 여유 있게 와 보자고 이야기했어요.","지각했지만 곧바로 집중해 준 모습이 좋았어요."],
+aa:["오늘은 쉬어 갔지만 다음 시간에 더 힘차게 만나요. 빠진 부분은 제가 챙길게요.","결석했지만 괜찮아요. 보충하면 충분히 따라올 수 있어요.","오늘은 만나지 못해 아쉬웠어요. 다음 시간을 기대하고 있을게요."],
+f4:["집중력이 정말 대단했어요! 끝까지 몰입한 모습이 인상적이었어요.","오늘 집중 최고였어요. 칭찬 많이 해 주세요 👏","수업 내내 눈이 반짝였어요. 아주 훌륭했어요."],
+f3:["집중해서 차분하게 잘 해냈어요. 아주 잘하고 있어요.","열심히 집중하는 모습이 믿음직했어요.","좋은 집중력으로 수업을 알차게 채웠어요."],
+f2:["무난하게 잘 따라왔어요. 조금만 더 힘내면 훨씬 빛날 거예요.","끝까지 자리를 지키며 해낸 점이 기특해요.","차근차근 한 걸음씩 나아가고 있어요."],
+f1:["집중이 쉽지 않은 날이었지만 끝까지 앉아 있었던 것이 대견해요. 다음 시간에 응원할게요.","힘든 날에도 수업을 마친 용기를 칭찬해 주고 싶어요.","컨디션이 안 좋았을 텐데 잘 버텨 주었어요. 다음엔 더 좋아질 거예요."],
+hd:["숙제를 꼼꼼히 해 온 책임감이 참 훌륭해요!","숙제를 모두 해 와서 정말 대견했어요.","숙제까지 완벽하게 해 왔어요 👏"],
+hp:["숙제를 상당 부분 해 온 노력이 보여요. 나머지도 곧 해낼 수 있을 거예요.","절반 넘게 해 온 것만으로도 큰 발걸음이에요. 마무리만 응원해 주세요.","숙제를 시작한 점이 좋았어요. 남은 부분도 함께 해 봐요."],
+hn:["숙제는 아직이지만 다음에는 해낼 수 있도록 함께 계획을 세워 볼게요.","숙제 시간이 부족했나 봐요. 작게 나누어서 다시 도전해 봐요.","숙제는 다음 시간에 같이 시작해 봐요. 충분히 할 수 있어요."]}};
+const H={warm:(n,h,d)=>`${h}, 안녕하세요 😊 ${n} 학생의 ${d} 수업 리포트예요.`,brief:(n,h,d)=>`[${d}] ${n} 학생 수업 리포트`,praise:(n,h,d,a)=>a==='a'?`${h}, 안녕하세요! ${n} 학생의 ${d} 수업 안내드려요 🙂`:`${h}, 안녕하세요! 오늘도 ${n} 학생이 멋지게 해냈어요 ✨ (${d})`};
+const C={warm:["오늘도 수고 많으셨어요. 궁금하신 점은 편하게 말씀해 주세요 🙂","감사합니다. 다음 수업에서 또 만나요!"],brief:["감사합니다.","확인 부탁드립니다."],praise:["오늘도 응원 많이 부탁드려요. 감사합니다!","칭찬 한마디가 큰 힘이 돼요. 감사합니다 😊"]};
+const cur=()=>S.students.find(x=>x.id===sel)||S.students[0];
+function mdStr(){const d=new Date();return (d.getMonth()+1)+'월 '+d.getDate()+'일'}
+function gen(st){const P=T[tone],q=(k,o)=>P[k][(seed+o)%3],L=[H[tone](st.name,st.hon,mdStr(),pick.a),''];
+L.push(q('a'+pick.a,0));
+if(pick.a!=='a'){L.push(q('f'+pick.f,1),q('h'+pick.h,2))}
+const x=[];if(ex.l.trim())x.push('오늘 배운 내용: '+ex.l.trim());if(ex.n.trim())x.push('다음 숙제: '+ex.n.trim());if(ex.m.trim())x.push('선생님 메모: '+ex.m.trim());
+if(x.length)L.push('',...x);
+L.push('',C[tone][seed%2]);return L.join('\n')}
+function due(st,m){const[y,mo]=m.split('-').map(Number);return new Date(y,mo-1,Math.min(st.day,new Date(y,mo,0).getDate()))}
+function dd(st,m){const t=new Date();t.setHours(0,0,0,0);const n=Math.round((due(st,m)-t)/864e5);return n>0?'D-'+n:n===0?'오늘 납부일':'D+'+(-n)+' 경과'}
+function dn(st,m){const t=new Date();t.setHours(0,0,0,0);return Math.round((due(st,m)-t)/864e5)}
+function dueStr(st,m){const d=due(st,m);return (d.getMonth()+1)+'월 '+d.getDate()+'일'}
+function shift(m,k){const[y,mo]=m.split('-').map(Number);return ym(new Date(y,mo-1+k,1))}
+function payMsg(st){const s=S.set;return pay0(st)+(s.method==='bank'&&s.bank.trim()?'\n계좌: '+s.bank.trim():'')}
+function pay0(st){const s=S.set,m=Number(pm.split('-')[1]);
+const how=s.method==='card'?'카드 결제는 편하신 때에 방문하셔서 도와드리겠습니다.':s.method==='bank'?s.bank.trim()?'아래 계좌로 이체해 주시면 됩니다.':'계좌 이체로 납부해 주시면 됩니다.':'방문하실 때 현금으로 납부해 주시면 됩니다.';
+const n=dn(st,pm),hi=`${st.hon}, 안녕하세요. ${st.name} 학생의 ${m}월 수강료`,a=won(st.fee),d=dueStr(st,pm);
+if(pst==='soft')return n>0?`${hi}(${a}) 납부일이 ${d}로 다가와 미리 안내드려요. ${how} 감사합니다.`:n===0?`${hi}(${a}) 납부일이 오늘(${d})이라 안내드려요. ${how} 감사합니다.`:`${hi}(${a}) 납부일(${d})이 지나 살짝 안내드려요. 혹시 확인이 늦으셨다면 ${how} 바쁘신 중에 번거롭게 해 드려 죄송합니다. 감사합니다.`;
+return n>0?`${hi} ${a}의 납부 예정일은 ${d}입니다. ${how} 확인 부탁드립니다. 감사합니다.`:n===0?`${hi} ${a}의 납부일은 오늘(${d})입니다. ${how} 확인 부탁드립니다. 감사합니다.`:`${hi} ${a}이 아직 확인되지 않았습니다. 납부일은 ${d}이었습니다. ${how} 확인 부탁드립니다. 감사합니다.`}
+const seg=(k,list)=>list.map(([v,l])=>`<button class="seg ${String(pick[k])===String(v)?'on':''}" data-act="pick" data-k="${k}" data-v="${v}" ${k!=='a'&&pick.a==='a'?'disabled':''}>${l}</button>`).join('');
+function histHtml(st){return(S.reports[st.id]||[]).slice(0,5).map(r=>`<details><summary>${esc(new Date(r.t).toLocaleDateString('ko-KR'))}</summary><pre>${esc(r.text)}</pre></details>`).join('')||'<p class="mut">복사하거나 공유한 리포트가 여기에 기록돼요.</p>'}
+function rec(text){const st=cur();if(tab!=='report'||!st)return;(S.reports[st.id]=S.reports[st.id]||[]).unshift({t:Date.now(),text});S.reports[st.id]=S.reports[st.id].slice(0,60);save();const h=$('#hist');if(h)h.innerHTML=histHtml(st)}
+function hintHtml(){return S.set.hint||matchMedia('(display-mode: standalone)').matches||navigator.standalone?'':`<div class="card"><b>홈 화면에 추가하면 앱처럼 열려요</b><p class="mut">크롬은 메뉴에서 '홈 화면에 추가', 아이폰 사파리는 공유 버튼에서 '홈 화면에 추가'를 눌러 주세요.</p><button data-act="hint">닫기</button></div>`}
+function vReport(){const st=cur();if(!st)return'<h1>리포트</h1><p class="empty">학생 탭에서 학생을 먼저 등록해 주세요.</p>';sel=st.id;
+return`<h1>수업 후 리포트</h1>${hintHtml()}${st.sample?'<p class="mut">샘플 학생으로 먼저 체험해 보세요. 학생 탭에서 실제 학생을 등록할 수 있어요.</p>':''}
+<label for="st">학생</label><select id="st" data-ch="sel">${S.students.map(s=>`<option value="${s.id}" ${s.id===st.id?'selected':''}>${esc(s.name)}</option>`).join('')}</select>
+<label>출석</label><div class="row">${seg('a',[['p','출석'],['l','지각'],['a','결석']])}</div>
+<label>집중</label><div class="row">${seg('f',[[4,'아주 좋음'],[3,'좋음'],[2,'보통'],[1,'아쉬움']])}</div>
+<label>숙제</label><div class="row">${seg('h',[['d','완료'],['p','부분 완료'],['n','미완료']])}</div>
+<label>말투</label><div class="row">${[['warm','다정'],['brief','간결'],['praise','칭찬 중심']].map(([v,l])=>`<button class="seg ${tone===v?'on':''}" data-act="tone" data-v="${v}">${l}</button>`).join('')}</div>
+<details><summary>한 줄 메모 (선택)</summary><label for="xl">오늘 배운 내용</label><input id="xl" data-ex="l" value="${esc(ex.l)}"><label for="xn">다음 숙제</label><input id="xn" data-ex="n" value="${esc(ex.n)}"><label for="xm">선생님 메모</label><input id="xm" data-ex="m" value="${esc(ex.m)}"></details>
+<label for="out">카카오톡 문구 (고쳐 쓸 수 있어요)</label><textarea id="out" class="bubble">${esc(gen(st))}</textarea>
+<div class="row" style="margin-top:8px"><button data-act="again">다른 표현</button><button class="pri" data-act="copy">문구 복사</button>${navigator.share?'<button data-act="share">공유</button>':''}</div>
+<h2>지난 리포트</h2><div id="hist">${histHtml(st)}</div>
+<p class="mut">데이터는 이 기기에만 저장되며 서버로 전송되지 않습니다.</p>`}
+function vForm(){const s=ed;return`<h1>${s.id?'학생 수정':'학생 등록'}</h1>
+<label for="fn">학생명 (필수)</label><input id="fn" value="${esc(s.name)}">
+<label for="fh">학부모 호칭</label><select id="fh">${['어머니','아버지','보호자님'].map(h=>`<option ${s.hon===h?'selected':''}>${h}</option>`).join('')}</select>
+<div class="row"><div><label for="ff">수강료(원)</label><input id="ff" type="number" inputmode="numeric" min="0" value="${esc(s.fee)}"></div><div><label for="fd">납부일(1~31)</label><input id="fd" type="number" inputmode="numeric" min="1" max="31" value="${esc(s.day||'')}"></div></div>
+<p class="mut">납부일이 그 달에 없으면 말일로 계산돼요.</p>
+<details><summary>학년·과목·수업 시간 (선택)</summary><label for="fg">학년</label><input id="fg" value="${esc(s.grade)}"><label for="fs">과목</label><input id="fs" value="${esc(s.subject)}"><label for="fc">수업 요일·시간</label><input id="fc" value="${esc(s.sched)}"></details>
+<div class="row" style="margin-top:14px"><button data-act="cancel">취소</button><button class="pri" data-act="saveSt">저장</button></div>`}
+function vPaywall(){return`<h1>무료 5명을 모두 등록했어요</h1><div class="card"><p>기존 학생과 기록은 그대로 쓸 수 있어요. 더 등록하려면 유료 플랜이 필요해요.</p><p><b>월 9,900원</b> (출시 예정)</p><ul><li>학생 무제한</li><li>월별 성장 리포트</li><li>수납 자동 알림</li></ul><p class="mut">결제 기능은 아직 없어요. 알림 신청은 이 기기에만 표시되고 서버로 전송되지 않아요.</p></div>
+<div class="row"><button data-act="cancel">닫기</button><button class="pri" data-act="wait" ${S.set.wait?'disabled':''}>${S.set.wait?'알림 신청 완료':'출시 알림 신청'}</button></div>`}
+function vStudents(){if(paywall)return vPaywall();if(ed)return vForm();const n=S.students.filter(s=>!s.sample).length;
+return`<h1>학생 <span class="mut" style="font-size:15px">실제 등록 ${n}/${FREE}명 무료</span></h1>
+<button class="pri" style="width:100%" data-act="add">학생 등록</button>
+${S.students.map(s=>`<div class="card"><b>${esc(s.name)}</b> ${s.sample?'<span class="tag">샘플</span>':''}<div class="mut">${esc(s.hon)} · ${won(s.fee)} · 매월 ${s.day}일${s.grade?' · '+esc(s.grade):''}${s.subject?' · '+esc(s.subject):''}${s.sched?'<br>'+esc(s.sched):''}</div><div class="row" style="margin-top:8px"><button data-act="edit" data-v="${s.id}">수정</button><button class="danger" data-act="del" data-v="${s.id}">삭제</button></div></div>`).join('')||'<p class="empty">아직 학생이 없어요. 위 버튼으로 등록해 보세요.</p>'}`}
+function vPay(){const L=S.students.filter(s=>!s.sample),pd=S.pay[pm]||{};
+return`<h1>수납</h1><div class="row" style="align-items:center"><button data-act="pm" data-v="-1" aria-label="이전 달">‹</button><b style="text-align:center">${pm.replace('-','년 ')}월</b><button data-act="pm" data-v="1" aria-label="다음 달">›</button></div>
+${L.map(s=>`<div class="card"><div class="row" style="align-items:center"><div><b>${esc(s.name)}</b><div class="mut">${won(s.fee)} · ${dueStr(s,pm)}</div></div><span class="tag ${pd[s.id]?'paid':'late'}" style="flex:0 0 auto">${pd[s.id]?'납부 완료':dd(s,pm)}</span></div><div class="row" style="margin-top:8px"><button data-act="paid" data-v="${s.id}">${pd[s.id]?'납부 취소':'입금 확인'}</button>${pd[s.id]?'':`<button data-act="msg" data-v="${s.id}">안내 문구</button>`}</div></div>`).join('')||'<p class="empty">학생을 먼저 등록해 주세요.</p>'}
+${window._pm?`<h2>미납 안내 미리보기</h2><div class="row"><button class="seg ${pst==='soft'?'on':''}" data-act="pst" data-v="soft">부드럽게</button><button class="seg ${pst==='clear'?'on':''}" data-act="pst" data-v="clear">명확하게</button></div><textarea id="out" class="bubble">${esc(payMsg(S.students.find(s=>s.id===window._pm)))}</textarea><button class="pri" style="width:100%;margin-top:8px" data-act="copy">문구 복사</button>`:''}`}
+function vSet(){const s=S.set;return`<h1>설정</h1>
+<label for="sm">수납 방식</label><select id="sm" data-ch="method">${[['card','카드'],['bank','계좌이체'],['cash','현금']].map(([v,l])=>`<option value="${v}" ${s.method===v?'selected':''}>${l}</option>`).join('')}</select>
+${s.method==='bank'?`<label for="sb">계좌 정보 (선택)</label><input id="sb" data-ch="bank" value="${esc(s.bank)}" placeholder="은행 계좌번호 예금주">`:''}
+<p class="mut">카드 번호 등 결제 정보는 입력받거나 저장하지 않아요.</p>
+<h2>데이터 백업</h2><p class="mut">데이터는 이 기기에만 저장되며 서버로 전송되지 않습니다. 기기를 바꾸거나 브라우저를 초기화하면 사라지니 가끔 내보내 주세요.</p>
+<div class="row"><button class="pri" data-act="export">내보내기</button><button data-act="import">가져오기</button></div><input type="file" id="imp" accept="application/json,.json" hidden>`}
+function render(){$('#app').innerHTML={report:vReport,students:vStudents,pay:vPay,set:vSet}[tab]();
+$('#nav').innerHTML=[['report','리포트'],['students','학생'],['pay','수납'],['set','설정']].map(([v,l])=>`<button class="${tab===v?'on':''}" data-act="tab" data-v="${v}">${l}</button>`).join('')}
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2200)}
+async function copyTxt(t){try{await navigator.clipboard.writeText(t);return 1}catch(e){const o=$('#out');o.select();try{return document.execCommand('copy')}catch(_){return 0}}}
+const A={
+tab(v){tab=v;ed=null;paywall=false;window._pm=null;render()},
+pick(v,k){pick[k]=k==='f'?Number(v):v;if(k==='a'&&v==='a'){}render()},
+tone(v){tone=v;render()},again(){seed++;render()},
+async copy(){const o=$('#out'),st=cur();if(await copyTxt(o.value)){toast('복사했어요. 카카오톡에 붙여 넣으세요');rec(o.value)}else toast('복사하지 못했어요. 문구를 길게 눌러 복사해 주세요')},
+async share(){const t=$('#out').value;try{await navigator.share({text:t});rec(t)}catch(e){}},
+hint(){S.set.hint=1;save();render()},
+add(){if(S.students.filter(s=>!s.sample).length>=FREE){paywall=true}else ed={name:'',hon:'어머니',fee:'',day:''};render()},
+edit(v){ed={...S.students.find(s=>s.id===v)};render()},
+del(v){const s=S.students.find(x=>x.id===v);if(s&&confirm(s.name+' 학생을 삭제할까요?\n리포트와 수납 기록도 함께 지워져요.')){S.students=S.students.filter(x=>x.id!==v);ex={l:'',n:'',m:''};delete S.reports[v];Object.values(S.pay).forEach(p=>delete p[v]);save();render()}},
+cancel(){ed=null;paywall=false;render()},
+wait(){S.set.wait=1;save();toast('이 기기에 신청을 표시했어요');render()},
+saveSt(){const name=$('#fn').value.trim(),fee=Number($('#ff').value),day=Math.min(31,Math.max(1,parseInt($('#fd').value)||0));
+if(!name)return toast('학생명을 입력해 주세요');if(!(fee>=0)||$('#ff').value==='')return toast('수강료를 입력해 주세요');if(!parseInt($('#fd').value))return toast('납부일을 1~31 사이로 입력해 주세요');
+const o={...ed,name,hon:$('#fh').value,fee,day,grade:$('#fg').value.trim(),subject:$('#fs').value.trim(),sched:$('#fc').value.trim()};
+if(o.id){delete o.sample;S.students=S.students.map(s=>s.id===o.id?o:s)}else{o.id='s'+Date.now();S.students.push(o);sel=o.id;ex={l:'',n:'',m:''}}
+ed=null;save();render();toast('저장했어요')},
+pm(v){pm=shift(pm,Number(v));window._pm=null;render()},
+paid(v){(S.pay[pm]=S.pay[pm]||{})[v]=!S.pay[pm][v];save();window._pm=null;render()},
+msg(v){window._pm=v;render();$('#out')?.scrollIntoView({behavior:'smooth'})},
+pst(v){pst=v;render()},
+export(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S,null,1)],{type:'application/json'}));a.download='공부방리포트_백업_'+new Date().toISOString().slice(0,10)+'.json';a.click();toast('백업 파일을 내려받았어요')},
+import(){$('#imp').click()}};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(b&&A[b.dataset.act])A[b.dataset.act](b.dataset.v,b.dataset.k)});
+document.addEventListener('input',e=>{const t=e.target;if(t.dataset.ex){ex[t.dataset.ex]=t.value;const st=cur();if(st)$('#out').value=gen(st)}if(t.dataset.ch==='bank'){S.set.bank=t.value;save()}});
+document.addEventListener('change',e=>{const t=e.target;if(t.dataset.ch==='sel'){sel=t.value;ex={l:'',n:'',m:''};render()}
+if(t.dataset.ch==='method'){S.set.method=t.value;save();render()}
+if(t.id==='imp'&&t.files[0]){const f=t.files[0],r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!isObj(d)||!Array.isArray(d.students)||!d.students.every(x=>isObj(x)&&x.id&&x.name)||!isObj(d.reports)||!isObj(d.pay))throw 0;if(confirm('백업 파일로 현재 데이터를 덮어쓸까요?')){S=norm(d);sel=null;ex={l:'',n:'',m:''};save();render();toast('복원했어요')}}catch(_){toast('올바른 백업 파일이 아니에요')}t.value=''};r.readAsText(f)}});
+if('serviceWorker'in navigator&&location.protocol!=='file:')addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+render();
+</script>
+</body>
+</html>
